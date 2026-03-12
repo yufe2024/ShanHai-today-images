@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Canvas 涂鸦板</title>
+    <style>
+        #cv {
+            border: 2px solid #333;
+            background-color: #f9f9f9;
+            cursor: crosshair; /* 鼠标变成十字准星，更有绘画感 */
+        }
+    </style>
+</head>
+<body>
+
+<h3>请在下方区域涂鸦：</h3>
+<canvas id="cv" width="600" height="400"></canvas>
+
+<script>
+    // 确保 DOM 加载后再获取元素
+    const c = document.getElementById("cv");
+    const ctx = c.getContext("2d");
+
+    let drawing = false;
+
+    // 初始化样式
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#e74c3c';
+
+    c.addEventListener('mousedown', (e) => {
+        drawing = true;
+        ctx.beginPath();
+        // 使用 offsetX 获取相对于画布左上角的坐标
+        ctx.moveTo(e.offsetX, e.offsetY);
+    });
+
+    c.addEventListener('mousemove', (e) => {
+        if (!drawing) return;
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+    });
+
+    // 增加 mouseleave 事件：防止鼠标移出画布后再回来还在画
+    c.addEventListener('mouseup', () => drawing = false);
+    c.addEventListener('mouseleave', () => drawing = false);
+</script>
+</body>
+</html>

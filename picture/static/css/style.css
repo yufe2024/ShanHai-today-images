@@ -1,0 +1,13 @@
+.cv{
+    background-color: #f9f9f9;
+}
+.body{
+    background-color: aqua;
+}
+canvas {
+    border: 1px solid #ccc;
+    cursor: crosshair; /* 鼠标变成十字准星，更适合绘画 */
+}
+h1{
+    color: blue;
+}

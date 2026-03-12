@@ -1,0 +1,183 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pixel Board</title>
+    <style>
+        :root {
+            --ink: #1f2a24;
+            --accent: #2f6b4f;
+            --panel: #ffffff;
+            --shadow: rgba(0,0,0,0.18);
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            height: 100%;
+        }
+        body {
+            margin: 0;
+            background: #f5f2ea;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+        }
+        #board {
+            width: 100vw;
+            height: calc(100vh - 36px);
+            display: block;
+            background: #ffffff;
+            image-rendering: pixelated;
+            touch-action: none;
+        }
+        .bottom-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 36px;
+            background: #000000;
+            z-index: 1;
+        }
+        .hud {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 5;
+        }
+        .hud a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--panel);
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 12px;
+            box-shadow: 0 6px 16px var(--shadow);
+        }
+        .sheet {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 48px;
+            background: var(--panel);
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 10px 30px var(--shadow);
+            z-index: 6;
+            width: calc(100% - 24px);
+            max-width: 420px;
+            margin: 0 auto;
+        }
+        .sheet.hidden {
+            display: none;
+        }
+        .sheet-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .sheet-title {
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .sheet-sub {
+            font-size: 11px;
+            color: #6c7a70;
+        }
+        .close-btn {
+            border: none;
+            background: #eff2ec;
+            color: var(--ink);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+        .palette {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+        }
+        .swatch {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+        }
+        .swatch.active {
+            border-color: #1f2a24;
+            box-shadow: inset 0 0 0 2px #ffffff, 0 0 0 2px #1f2a24;
+        }
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .input-row input[type="color"] {
+            width: 48px;
+            height: 36px;
+            border: none;
+            background: transparent;
+        }
+        .hint {
+            font-size: 11px;
+            color: #6c7a70;
+        }
+    </style>
+</head>
+<body>
+    <div class="hud">
+        <a href="/history">History</a>
+    </div>
+
+    <canvas id="board"></canvas>
+    <div class="bottom-bar"></div>
+
+    <div id="paletteSheet" class="sheet hidden">
+        <div class="sheet-head">
+            <div>
+                <div class="sheet-title" id="selectedLabel">Select a color</div>
+                <div class="sheet-sub" id="selectedHint">Tap a color to paint</div>
+            </div>
+            <button class="close-btn" id="closeSheet">Close</button>
+        </div>
+        <div class="palette" id="palette">
+            <button class="swatch active" data-color="#2F6B4F" style="background:#2F6B4F"></button>
+            <button class="swatch" data-color="#1F2A24" style="background:#1F2A24"></button>
+            <button class="swatch" data-color="#3B6EA5" style="background:#3B6EA5"></button>
+            <button class="swatch" data-color="#E76F51" style="background:#E76F51"></button>
+            <button class="swatch" data-color="#E9C46A" style="background:#E9C46A"></button>
+            <button class="swatch" data-color="#F4F1DE" style="background:#F4F1DE"></button>
+            <button class="swatch" data-color="#2A9D8F" style="background:#2A9D8F"></button>
+            <button class="swatch" data-color="#264653" style="background:#264653"></button>
+            <button class="swatch" data-color="#8D99AE" style="background:#8D99AE"></button>
+            <button class="swatch" data-color="#EF476F" style="background:#EF476F"></button>
+            <button class="swatch" data-color="#F78C6B" style="background:#F78C6B"></button>
+            <button class="swatch" data-color="#FFFFFF" style="background:#FFFFFF"></button>
+            <button class="swatch" data-color="#000000" style="background:#000000"></button>
+            <button class="swatch" data-color="#6A4C93" style="background:#6A4C93"></button>
+            <button class="swatch" data-color="#577590" style="background:#577590"></button>
+            <button class="swatch" data-color="#43AA8B" style="background:#43AA8B"></button>
+            <button class="swatch" data-color="#F9C74F" style="background:#F9C74F"></button>
+            <button class="swatch" data-color="#F3722C" style="background:#F3722C"></button>
+            <button class="swatch" data-color="#F94144" style="background:#F94144"></button>
+            <button class="swatch" data-color="#90BE6D" style="background:#90BE6D"></button>
+            <button class="swatch" data-color="#4D908E" style="background:#4D908E"></button>
+            <button class="swatch" data-color="#277DA1" style="background:#277DA1"></button>
+            <button class="swatch" data-color="#B5179E" style="background:#B5179E"></button>
+            <button class="swatch" data-color="#7209B7" style="background:#7209B7"></button>
+        </div>
+        <div class="input-row">
+            <input type="color" id="color" value="#2f6b4f" />
+            <div class="hint">Custom color</div>
+        </div>
+    </div>
+
+    <script src="/static/js/pixel.js"></script>
+</body>
+</html>
